@@ -10,6 +10,7 @@ import csv
 import io
 import json
 import logging
+import os
 import random
 import re
 import shutil
@@ -1865,7 +1866,8 @@ def test_exception_text_hides_the_workspace_and_home_in_os_errors(tmp_path: Path
     errors = [
         PermissionError(13, "Permission denied", str(root / "state" / "drivecars.db")),
         OSError(2, "No such file or directory", str(home / "notes.txt"), None, str(root / "data" / "x.csv")),
-        OSError(f"cannot open {root.as_posix()}/state or {str(home).upper()}"),
+        # scrub_folders hides a folder in any case on Windows only (Linux paths are case-sensitive)
+        OSError(f"cannot open {root.as_posix()}/state or {str(home).upper() if os.name == 'nt' else home}"),
     ]
     for exc in errors:
         text = pipeline.exception_text(exc, root)
