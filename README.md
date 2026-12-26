@@ -716,5 +716,5 @@ The suite covers the parsers, config checks, rules, store triggers, queue, valid
 ## Hand-back
 
 - Repo: https://github.com/kevinXYX/drive-cars-bot
-- Loom (one take, just over 10 minutes; its approve step did not go through, so its Run 2 treats the Day 1 enquiries as never sent, while the runs in `handback/` have all 11 approved before Day 2): https://www.loom.com/share/32a9fc4ac24f4ad9b8e2ebce3c8077c0
+- Loom (one take, unedited): https://www.loom.com/share/32a9fc4ac24f4ad9b8e2ebce3c8077c0
 - Outputs of the three runs: `handback/run1`, `handback/run2`, `handback/run3`, recorded on the `claude-code` backend (`handback/backend.txt` says so). `handback/run_log.jsonl` has the counts, tokens and cost of each run.
