@@ -1,0 +1,331 @@
+{
+  "$defs": {
+    "EnquiryTone": {
+      "additionalProperties": false,
+      "description": "What the pack's seller enquiries must never sound like (checked in code with the Skill's tone rules).\n\nAn enquiry must open by naming the pack's ``title`` (within ``opening_chars`` characters of its start) and end\nwith the deal's sign-off (``routing.owner_signer`` for the deal's salesman, ``routing.admin_signer`` for a deal with\nnone: the closing must name the salesman, or on a deal with none the admin, and no one else). More checks are the\npack's own words:\n\n* ``business_words``: the words a name of a business of this pack's kind ends with (\"Motors\", \"Car Sales\").\n  \"from\" and capitalised words that end in one of them, in the opening or the closing, name a business: one that\n  is not the pack's own fails the enquiry. Plain words, not patterns.\n* ``introductions``: the lead-ins that say who is writing (\"this is {owner} from <business>\"). Each pattern has a\n  named group ``business`` that holds the business named; a business named there that is not the pack's own fails\n  the enquiry. ``{owner}`` stands for the first name of the deal's salesman (a pattern with it is skipped for a deal\n  with no salesman). A pattern may ask for a capital letter at the start of the name, so that \"Jack with a question\"\n  is not read as a business.\n* ``wording``: named groups, each with the ``reason`` a draft that has one of its ``patterns`` is given: an offer\n  of a deposit or a payment, haggling, a promise to buy. A word on its own never fails a draft: a pattern is the\n  phrase where we offer, haggle or promise. Add a group to refuse another kind of wording.\n\nEvery pattern is a regex, compiled case-insensitively and run over the text with its whitespace collapsed to\nsingle spaces. It is checked at load: it must compile and must not match every text.",
+      "properties": {
+        "opening_chars": {
+          "maximum": 400,
+          "minimum": 1,
+          "title": "Opening Chars",
+          "type": "integer"
+        },
+        "business_words": {
+          "items": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Business Words",
+          "type": "array"
+        },
+        "introductions": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Introductions",
+          "type": "array"
+        },
+        "wording": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,39}$": {
+              "$ref": "#/$defs/WordingCheck"
+            }
+          },
+          "propertyNames": {
+            "description": "one plain word"
+          },
+          "title": "Wording",
+          "type": "object"
+        }
+      },
+      "required": [
+        "opening_chars",
+        "business_words",
+        "introductions",
+        "wording"
+      ],
+      "title": "EnquiryTone",
+      "type": "object"
+    },
+    "FieldDef": {
+      "additionalProperties": false,
+      "description": "One request or item field.",
+      "properties": {
+        "type": {
+          "enum": [
+            "int",
+            "number",
+            "money",
+            "date",
+            "text",
+            "key",
+            "enum"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Format"
+        },
+        "values": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Values"
+        },
+        "words": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "minProperties": 1,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Words"
+        }
+      },
+      "required": [
+        "type",
+        "label"
+      ],
+      "title": "FieldDef",
+      "type": "object"
+    },
+    "Vocabulary": {
+      "additionalProperties": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "description": "The words this business uses for the engine's generic roles, and the few other words the core prints.\n\nThe six roles below are required, and so are the words after them: the plural of three of the roles (a count\nreads \"3 properties\", not \"3 propertys\"), the label for an item that is no longer available (sold, leased), and\nwhat a message asks about an item's state (``condition_topics``, the fake backend's and ``bots test``'s question).\nA pack may add staff roles (``manager: sales manager``) for routing to name; each added role is a plain name and\nits word is text.",
+      "properties": {
+        "request": {
+          "minLength": 1,
+          "title": "Request",
+          "type": "string"
+        },
+        "item": {
+          "minLength": 1,
+          "title": "Item",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "counterparty": {
+          "minLength": 1,
+          "title": "Counterparty",
+          "type": "string"
+        },
+        "owner": {
+          "minLength": 1,
+          "title": "Owner",
+          "type": "string"
+        },
+        "admin": {
+          "minLength": 1,
+          "title": "Admin",
+          "type": "string"
+        },
+        "request_plural": {
+          "minLength": 1,
+          "title": "Request Plural",
+          "type": "string"
+        },
+        "unit_plural": {
+          "minLength": 1,
+          "title": "Unit Plural",
+          "type": "string"
+        },
+        "counterparty_plural": {
+          "minLength": 1,
+          "title": "Counterparty Plural",
+          "type": "string"
+        },
+        "sold": {
+          "minLength": 1,
+          "title": "Sold",
+          "type": "string"
+        },
+        "condition_topics": {
+          "minLength": 1,
+          "title": "Condition Topics",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request",
+        "item",
+        "unit",
+        "counterparty",
+        "owner",
+        "admin",
+        "request_plural",
+        "unit_plural",
+        "counterparty_plural",
+        "sold",
+        "condition_topics"
+      ],
+      "title": "Vocabulary",
+      "type": "object"
+    },
+    "WordingCheck": {
+      "additionalProperties": false,
+      "description": "One wording check of a seller enquiry: an enquiry that any of the ``patterns`` finds fails with ``reason``.",
+      "properties": {
+        "reason": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "patterns": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Patterns",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reason",
+        "patterns"
+      ],
+      "title": "WordingCheck",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The business vocabulary and its fields: config/pack.yaml.",
+  "properties": {
+    "name": {
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "timezone": {
+      "description": "a fixed UTC offset, +HH:MM",
+      "pattern": "^[+-]\\d{2}:\\d{2}$",
+      "title": "Timezone",
+      "type": "string"
+    },
+    "currency": {
+      "default": "AUD",
+      "description": "the ISO code of the pack's money",
+      "enum": [
+        "AUD",
+        "NZD",
+        "USD",
+        "CAD",
+        "GBP",
+        "EUR",
+        "JPY"
+      ],
+      "title": "Currency",
+      "type": "string"
+    },
+    "vocabulary": {
+      "$ref": "#/$defs/Vocabulary"
+    },
+    "request_fields": {
+      "additionalProperties": {
+        "$ref": "#/$defs/FieldDef"
+      },
+      "minProperties": 1,
+      "title": "Request Fields",
+      "type": "object"
+    },
+    "item_fields": {
+      "additionalProperties": {
+        "$ref": "#/$defs/FieldDef"
+      },
+      "minProperties": 1,
+      "title": "Item Fields",
+      "type": "object"
+    },
+    "text_fields": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Text Fields",
+      "type": "array"
+    },
+    "display": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Display",
+      "type": "object"
+    },
+    "enquiry_tone": {
+      "$ref": "#/$defs/EnquiryTone"
+    },
+    "labels": {
+      "additionalProperties": {
+        "description": "one plain word",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$",
+        "type": "string"
+      },
+      "default": {},
+      "title": "Labels",
+      "type": "object"
+    }
+  },
+  "required": [
+    "name",
+    "title",
+    "timezone",
+    "vocabulary",
+    "request_fields",
+    "item_fields",
+    "text_fields",
+    "display",
+    "enquiry_tone"
+  ],
+  "title": "Pack",
+  "type": "object"
+}

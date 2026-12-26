@@ -1,0 +1,8 @@
+> python -m drivecars run --date 2026-12-22 --inbox data/run3 --label run3 --backend claude-code
+== summary ==
+run 2026-12-22-run3: exit 2 (input_failsafe)
+bot calls: 0
+problem: missing_source: source_c (source_c_classifieds.csv) - file not found
+alert: alerts/20261226T071001Z-2026-12-22-run3-missing-source.md
+Next: fix the problem above (the alert says how), then run again: python -m drivecars run --date 2026-12-22 --inbox "data/run3" --backend claude-code --label run3
+exit code: 2

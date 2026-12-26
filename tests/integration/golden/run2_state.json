@@ -1,0 +1,73 @@
+{
+  "_source": "docs/expected-outcomes.md: sections 2 (deal register), 5 (Run 2 summary), 6 (Run 3 and the idempotent re-run), 7 (queue). Written by hand, not taken from the code's output.",
+  "after_run2_again": {
+    "duplicates": [
+      {"deal": "DC-607", "subject": "EV-08"},
+      {"deal": "DC-609", "subject": "EV-09"},
+      {"subject": "change A-101"},
+      {"subject": "change B-204"},
+      {"subject": "reply A-103"},
+      {"subject": "reply A-105"},
+      {"subject": "reply B-201"}
+    ],
+    "exit_code": 0,
+    "new_items": 0,
+    "summary": "nothing new, 7 duplicates skipped"
+  },
+  "after_run1_again": {
+    "_source": "outcomes line 223",
+    "closed_deals": ["DC-607"],
+    "exit_code": 0
+  },
+  "dnc_added": {
+    "_source": "outcomes line 174: 123ABC,...,2026-12-22T07:50+10:00 (the B-201 reply's time, not the clock)",
+    "123ABC": "2026-12-22T07:50+10:00"
+  },
+  "run3": {
+    "alert_kind": "missing_source",
+    "exit_code": 2,
+    "failed_check": "file not found",
+    "run_date": "2026-12-22",
+    "sources": ["source_a_dealer.csv", "source_b_private.csv", "source_c_classifieds.csv", "source_d_wholesale.csv"]
+  },
+  "state": {
+    "closed_deals": ["DC-607"],
+    "contacts": ["A-102", "A-103", "A-104", "A-105", "B-201", "C-303"],
+    "deals": {
+      "DC-601": "open",
+      "DC-602": "open",
+      "DC-605": "open",
+      "DC-606": "awaiting_criteria",
+      "DC-607": "closed",
+      "DC-609": "open"
+    },
+    "dnc_regos": ["123ABC", "999XYZ"],
+    "dnc_sellers": ["B:B-201"],
+    "handoffs": [
+      {"approver": "Caleb", "car": "789GHI", "deal": "DC-602", "id": "Q12", "listing": "A-103"},
+      {"approver": "Jack", "car": "123ABC", "deal": "DC-601", "id": "Q13", "listing": "B-201"}
+    ],
+    "items_added": ["B-204"],
+    "items_sold": ["A-101", "A-105"],
+    "outbox": ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10", "Q11"],
+    "queue_states": {
+      "approved": ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10", "Q11"],
+      "pending": ["Q12", "Q13", "Q14", "Q15", "Q16", "Q17", "Q18"],
+      "rejected": [],
+      "withdrawn": []
+    },
+    "shortlist_current": {
+      "DC-601": ["456DEF"],
+      "DC-602": ["789GHI", "888KLM"],
+      "DC-605": [],
+      "DC-607": [],
+      "DC-609": []
+    },
+    "shortlist_withdrawn": [
+      {"car": "123ABC", "deal": "DC-601"},
+      {"car": "654MNO", "deal": "DC-605"},
+      {"car": "321JKL", "deal": "DC-607"},
+      {"car": "555BCD", "deal": "DC-607"}
+    ]
+  }
+}

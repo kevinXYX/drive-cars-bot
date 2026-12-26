@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=./schemas/sources.schema.json
+# How each input file maps onto the pack's fields (config/pack.yaml).
+# A new source or format is a new entry here; "python -m drivecars sources add <file>" proposes one.
+# Mapping keys are item fields, or one of two composite readers:
+#   vehicle  (parse: catalog_text) fills year, make, model and variant from free text, using the catalog below
+#   location (parse: location)     fills city and state from "Brisbane QLD"; a city alone fills city only
+
+listing_sources:
+  source_a:
+    label: Source A (dealer marketplace)
+    file: source_a_dealer.csv
+    code: A                          # the code the changes file uses in its "source" column
+    format: csv
+    id: {column: ad_id}
+    fields:
+      listed:      {column: listed,      parse: date}
+      vehicle:     {column: title,       parse: catalog_text}
+      km:          {column: odometer,    parse: km}
+      price:       {column: price,       parse: money}
+      location:    {column: location,    parse: location}
+      rego:        {column: rego,        parse: key}
+      seller_type: {column: seller_type, parse: enum}
+    text: {title: title, notes: notes}
+    status: null                     # no status column: active until a change or a reply says otherwise
+    empty_file: fail                 # fail | allow (a header-only file)
+
+  source_b:
+    label: Source B (private marketplace)
+    file: source_b_private.csv
+    code: B
+    format: csv
+    id: {column: post_id}
+    fields:
+      listed:      {column: posted,    parse: date}
+      vehicle:     {column: text,      parse: catalog_text}
+      km:          {column: text,      parse: km}       # finds "62k km" or "51,000km" inside the text
+      price:       {column: price_aud, parse: money}
+      location:    {column: area,      parse: location}
+      rego:        {column: rego,      parse: key}
+      seller_type: {value: private}
+    text: {title: text, notes: text}
+    status: null
+    empty_file: fail
+
+  source_c:
+    label: Source C (classifieds)
+    file: source_c_classifieds.csv
+    code: C
+    format: csv
+    id: {column: listing}
+    fields:
+      listed:      {column: date,    parse: date}
+      year:        {column: year,    parse: int}
+      make:        {column: make,    parse: text}
+      model:       {column: model,   parse: text}
+      variant:     {column: variant, parse: text}
+      km:          {column: kms,     parse: km}
+      price:       {column: price,   parse: money}       # "Make an offer" reads as price not listed
+      city:        {column: suburb,  parse: text}
+      state:       {column: state,   parse: text}
+      rego:        {column: rego,    parse: key}
+      seller_type: {value: unknown}
+    text: {notes: condition_notes}
+    status: null
+    empty_file: fail
+
+  source_d:
+    label: Source D (wholesale feed)
+    file: source_d_wholesale.csv
+    code: D
+    format: csv
+    id: {template: "D-{plate}"}      # no id column; the plate stays stable when rows move
+    fields:
+      listed:      {column: first_seen, parse: date}
+      vehicle:     {column: vehicle,    parse: catalog_text}
+      km:          {column: km,         parse: km}
+      price:       {column: ask,        parse: money}
+      city:        {column: city,       parse: text}
+      rego:        {column: plate,      parse: key}
+      seller_type: {value: wholesale}
+    text: {title: vehicle}
+    status: {column: status, sold_values: [sold]}
+    empty_file: fail
+
+aliases:                             # other header names a column may arrive under (case ignored)
+  km: [odometer, odo, kms, km, mileage, kilometres, kilometers]
+  price: [price, price_aud, ask, asking_price, asking]
+  listed: [listed, posted, date, first_seen, listed_date, date_listed]
+  rego: [rego, plate, registration, rego_no]
+
+catalog:                             # make -> models, for reading free-text titles and inferring a missing make
+  Toyota: [RAV4, Corolla, Camry, HiLux, LandCruiser, Kluger, Yaris, C-HR, Prado]
+  Ford: [Ranger, Everest, Escape, Puma, Mustang]
+  Mazda: [CX-5, CX-3, CX-30, CX-9, CX-60, BT-50, "2", "3", "6"]   # a number counts as a model only right after its make
+  Kia: [Sportage, Seltos, Sorento, Cerato, Carnival]
+  Honda: [CR-V, HR-V, Civic, Accord]
+  Hyundai: [Tucson, i30, Santa Fe, Kona]
+  Mitsubishi: [Outlander, Triton, ASX, Pajero]
+  Nissan: [X-Trail, Navara, Qashqai, Patrol]
+  Subaru: [Forester, Outback, XV, WRX]
+  Volkswagen: [Amarok, Tiguan, Golf]
+  Isuzu: [D-Max, MU-X]
+  Peugeot: ["208", "308", "2008", "3008"]
+
+events:
+  file: crm_events.csv
+  format: csv
+  columns:                           # engine role -> column in the file
+    event_id: event_id
+    time: time
+    pipeline: pipeline
+    request_id: deal_id
+    from_stage: from_stage
+    to_stage: to_stage
+    customer: customer
+    owner: salesman
+    notes: notes
+    criteria:                        # pack request_fields -> column
+      make: make
+      model: model
+      variant_keywords: variant_keywords
+      year_min: year_min
+      year_max: year_max
+      max_km: max_km
+      budget: budget
+
+changes:
+  file: listing_changes.csv
+  format: csv
+  columns: {source: source, id: id, change: change}
+  kinds:
+    sold: [sold]
+    new_listing: [new listing]
+  new_listing_patterns:              # a new listing arrives whole in the id column ("B-204: 2022 Ford Ranger ...")
+    id: '^(?P<id>[A-Za-z]-\d+):'
+    # Numbers: a space or comma joins digits only when exactly three follow it ("45 000", "45,000", never "45 0000"),
+    # and a number never starts inside a word or another number ("4x4 450 000 km" reads 450,000, not 4,450,000;
+    # "4x4 45,000km" reads 45,000). A run of two or more digits that starts with 0 never starts right after a lone
+    # one-to-three digit group and its separator either: "45 0000 km" has no reading (not 0 km), since a number cannot
+    # start with 0. The three (?<!...) and (?!0\d) before \d+ say so; every other run reads as written ("Mazda 3
+    # 78000km", "Peugeot 308 45000km"), and a word, hyphen or slash touching the head means it is no head.
+    # The km group keeps its "k" and unit, so "62k km" reads 62,000 and miles convert. A price keeps any letters
+    # stuck to it, so "$37,990ONO" is reported as unreadable and never read short; "NZ$" and "US$" are not dollars.
+    # The vehicle ends where the odometer reading starts; with no reading it ends at the first comma, so a
+    # listing with no km (or an unreadable one) keeps its vehicle and the km pattern says that km is missing.
+    # The lazy part ends on a character that is not white space, so the look-ahead for the reading is tried once
+    # per run of white space, not at every space of it (that was quadratic in a long run of spaces).
+    vehicle: ':\s*(?P<vehicle>(?:(?:19|20)\d{2}(?:/\d{2,4})?|MY\d{2,4}) (?:[^,]*?[^,\s](?=\s+(?:\d{1,3}(?:[ ,]\d{3}(?!\d))+|(?:(?<!(?<![\w.,/-])\d[ ,])(?<!(?<![\w.,/-])\d\d[ ,])(?<!(?<![\w.,/-])\d\d\d[ ,])|(?!0\d))\d+)(?:\s?k)?\s?(?:kms?|kilomet(?:re|er)s?|miles?)\b)|[^,]*[^,\s]))'
+    km: '(?<![\w.,])(?P<km>(?:\d{1,3}(?:[ ,]\d{3}(?!\d))+|(?:(?<!(?<![\w.,/-])\d[ ,])(?<!(?<![\w.,/-])\d\d[ ,])(?<!(?<![\w.,/-])\d\d\d[ ,])|(?!0\d))\d+)(?:\s?k)?\s?(?:kms?|kilomet(?:re|er)s?|miles?)\b)'
+    price: '(?<![A-Za-z])\$\s?(?P<price>(?:\d{1,3}(?:[ ,]\d{3}(?!\d))+|\d+)(?:\.\d+)?(?:,\d+)?\w*)'
+    city: ',\s*(?P<city>[A-Za-z][A-Za-z ]+),\s*rego\b'
+    rego: '\brego\s+(?P<rego>[A-Za-z0-9]+)'
+    listed: '\bposted\s+(?P<listed>\d{4}-\d{2}-\d{2})'
+
+replies:
+  file: replies.csv
+  format: csv
+  columns: {listing_id: reply_to_listing, received_at: received_at, message: message}
+
+dnc:
+  file: seller_dnc.csv
+  format: csv
+  columns: {rego: rego, note: seller_note, logged_at: logged_at}

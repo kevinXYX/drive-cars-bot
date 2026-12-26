@@ -1,0 +1,15 @@
+> python -m drivecars approve --all --by "assumed approved per brief"
+Q1 approved
+Q2 approved
+Q3 approved
+Q4 approved
+Q5 approved
+Q6 approved
+Q7 approved
+Q8 approved
+Q9 approved
+Q10 approved
+Q11 approved
+outbox: 11 item(s) in outbox/outbox.jsonl
+11 approved, 0 refused
+exit code: 0

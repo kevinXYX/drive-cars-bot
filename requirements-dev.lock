@@ -1,0 +1,15 @@
+# Constraints for the lint and type tools: the whole dependency closure of ruff==0.17.6 and mypy==2.4.1, one exact version each.
+# Use it as a constraint file (pip install -c requirements-dev.lock ...): it limits the versions and installs nothing.
+# Generated 2026-12-21 on Python 3.12.0 (Windows) with importlib.metadata, offline, from the packages installed in
+# .venv: start at ruff and mypy, follow every Requires-Dist whose marker is true for Python 3.12, and write name==version.
+# The same walk with Linux markers gives the same set, so no package is left unpinned on Linux (Python 3.12). drivecars
+# itself is not listed. Every release here was published on or before 2026-12-07, at least two weeks before it was
+# pinned (ruff 0.17.6: 2026-11-19, mypy 2.4.1: 2026-10-28).
+# Regenerate it when the ruff or mypy pin changes (pyproject.toml extra "dev", tests.yml).
+ast-serialize==0.13.1
+librt==0.17.0
+mypy==2.4.1
+mypy-extensions==1.2.0
+pathspec==1.1.1
+ruff==0.17.6
+typing-extensions==4.16.0

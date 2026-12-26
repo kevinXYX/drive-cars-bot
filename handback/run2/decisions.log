@@ -1,0 +1,78 @@
+[PROCESS] DC-607 EV-08: moved to Lost, out of Sourcing: search stopped, unsent enquiries withdrawn [rule: trigger]
+[PROCESS] DC-609 EV-09: B2C to Sourcing: search opened [rule: trigger]; salesman Jack
+[CHANGE] - change A-101: sold (listing_changes.csv:2); car 123ABC is sold as a whole
+[CHANGE] - change B-204: new listing added (listing_changes.csv:3)
+[TRIAGED] DC-602 reply A-103: negotiate, deposit_request, available; actions: handoff, log
+[QUEUED] DC-602 Q12: handoff to Caleb (approver Caleb)
+[TRIAGED] DC-605 reply A-105: sold; actions: mark_sold_and_withdraw
+[SOLD] DC-605 reply A-105: listing A-105 marked sold, as its seller said
+[TRIAGED] DC-601 reply B-201: stop; actions: dnc_and_handoff
+[DNC] DC-601 reply B-201: car 123ABC and the seller added to do-not-contact (permanent, every deal)
+[QUEUED] DC-601 Q13: handoff to Jack (approver Jack)
+[SKIP] DC-601 car 123ABC (A-101, B-201): sold (A-101) [rule: sold]; 123ABC is on do-not-contact [rule: dnc]; car 123ABC already has an enquiry (DC-601) [rule: contacts]; B-201's seller is on do-not-contact [rule: dnc]
+[MATCH] DC-601 A-102: 2019 is at the 2019 minimum year; 90,000 km is at the 90,000 km max km; $36,500 is $1,500 under the $38,000 budget; no new enquiry: car 456DEF already has an enquiry (DC-601) [rule: contacts]
+[SKIP] DC-601 A-103: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 A-104: different make/model: Mazda CX-5 (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 A-105: different make/model: Kia Sportage (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 B-202: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 B-203: different make/model: Mazda CX-5 (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 C-301: $38,001 is $1 over the $38,000 budget [rule: budget]
+[SKIP] DC-601 C-302: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 C-303: different make/model: Mazda CX-5 (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 D-666EFG: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 D-777HIJ: different make/model: Kia Sportage (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 B-204: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[RANKED] DC-601 shortlist: A-102 (template)
+[DRAFTED] DC-601 write: note and 0 enquiries (writer)
+[DROPPED] DC-601 car 123ABC: off the shortlist: no longer fits (SKIP: sold (A-101) [rule: sold]; 123ABC is on do-not-contact [rule: dnc]; car 123ABC already has an enquiry (DC-601) [rule: contacts]; B-201's seller is on do-not-contact [rule: dnc])
+[QUEUED] DC-601 Q14: internal_note to Jack (approver Jack)
+[SKIP] DC-602 car 123ABC (A-101, B-201): different make/model: Toyota RAV4 (wanted Ford Ranger) [rule: make_model]
+[SKIP] DC-602 A-102: different make/model: Toyota RAV4 (wanted Ford Ranger) [rule: make_model]
+[MATCH] DC-602 A-103: 74,000 km is 26,000 km under the 100,000 km max km; $44,500 is $500 under the $45,000 budget; meets the towbar need; no new enquiry: car 789GHI already has an enquiry (DC-602) [rule: contacts]
+[SKIP] DC-602 A-104: different make/model: Mazda CX-5 (wanted Ford Ranger) [rule: make_model]
+[SKIP] DC-602 A-105: different make/model: Kia Sportage (wanted Ford Ranger) [rule: make_model]
+[SKIP] DC-602 B-202: seller says no dealers or brokers [rule: no_dealers]
+[SKIP] DC-602 B-203: different make/model: Mazda CX-5 (wanted Ford Ranger) [rule: make_model]
+[SKIP] DC-602 C-301: different make/model: Toyota RAV4 (wanted Ford Ranger) [rule: make_model]
+[SKIP] DC-602 C-302: written-off (WOVR) [rule: wovr]
+[SKIP] DC-602 C-303: different make/model: Mazda CX-5 (wanted Ford Ranger) [rule: make_model]
+[SKIP] DC-602 D-666EFG: listed 2026-11-10 is 42 days old, over the 30-day limit [rule: stale]
+[SKIP] DC-602 D-777HIJ: different make/model: Kia Sportage (wanted Ford Ranger) [rule: make_model]
+[MATCH] DC-602 B-204: 45,000 km is 55,000 km under the 100,000 km max km; $44,990 is $10 under the $45,000 budget; towbar not mentioned (ask); enquiry to B-204
+[RANKED] DC-602 shortlist: A-103, B-204 (matcher)
+[DRAFTED] DC-602 write: note and 1 enquiry (writer)
+[QUEUED] DC-602 Q15: internal_note to Caleb (approver Caleb)
+[QUEUED] DC-602 Q16: seller_enquiry to seller of B-204 (approver Caleb)
+[SKIP] DC-605 car 123ABC (A-101, B-201): different make/model: Toyota RAV4 (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 A-102: different make/model: Toyota RAV4 (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 A-103: different make/model: Ford Ranger (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 A-104: different make/model: Mazda CX-5 (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 A-105: sold [rule: sold]; car 654MNO already has an enquiry (DC-605) [rule: contacts]
+[SKIP] DC-605 B-202: different make/model: Ford Ranger (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 B-203: different make/model: Mazda CX-5 (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 C-301: different make/model: Toyota RAV4 (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 C-302: different make/model: Ford Ranger (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 C-303: different make/model: Mazda CX-5 (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 D-666EFG: different make/model: Ford Ranger (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 D-777HIJ: sold [rule: sold]
+[SKIP] DC-605 B-204: different make/model: Ford Ranger (wanted Kia Sportage) [rule: make_model]
+[DRAFTED] DC-605 write: no cars fit: the empty-shortlist note from the template
+[DROPPED] DC-605 A-105: off the shortlist: no longer fits (SKIP: sold [rule: sold]; car 654MNO already has an enquiry (DC-605) [rule: contacts])
+[QUEUED] DC-605 Q17: internal_note to admin (approver admin)
+[HOLD] DC-606 criteria: missing make, model and budget [rule: criteria]
+[HOLD] DC-606 criteria request: already asked (Q8); no second request
+[SKIP] DC-609 car 123ABC (A-101, B-201): sold (A-101) [rule: sold]; 123ABC is on do-not-contact [rule: dnc]; car 123ABC already has an enquiry (DC-601) [rule: contacts]; B-201's seller is on do-not-contact [rule: dnc]
+[SKIP] DC-609 A-102: 2019 is 2 below the 2021 minimum year [rule: year]; 90,000 km is 10,000 km over the 80,000 km max km [rule: km]; car 456DEF already has an enquiry (DC-601) [rule: contacts]
+[SKIP] DC-609 A-103: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-609 A-104: different make/model: Mazda CX-5 (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-609 A-105: different make/model: Kia Sportage (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-609 B-202: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-609 B-203: different make/model: Mazda CX-5 (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-609 C-301: 2020 is 1 below the 2021 minimum year [rule: year]; 88,000 km is 8,000 km over the 80,000 km max km [rule: km]
+[SKIP] DC-609 C-302: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-609 C-303: different make/model: Mazda CX-5 (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-609 D-666EFG: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-609 D-777HIJ: different make/model: Kia Sportage (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-609 B-204: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[DRAFTED] DC-609 write: no cars fit: the empty-shortlist note from the template
+[QUEUED] DC-609 Q18: internal_note to Jack (approver Jack)

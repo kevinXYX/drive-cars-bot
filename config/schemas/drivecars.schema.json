@@ -1,0 +1,449 @@
+{
+  "$defs": {
+    "Approvals": {
+      "additionalProperties": false,
+      "description": "How the approval queue behaves.",
+      "properties": {
+        "recheck_on_approve": {
+          "title": "Recheck On Approve",
+          "type": "boolean"
+        },
+        "stale_after_days": {
+          "minimum": 0,
+          "title": "Stale After Days",
+          "type": "integer"
+        },
+        "auto_approve_internal": {
+          "title": "Auto Approve Internal",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "recheck_on_approve",
+        "stale_after_days",
+        "auto_approve_internal"
+      ],
+      "title": "Approvals",
+      "type": "object"
+    },
+    "CacheSettings": {
+      "additionalProperties": false,
+      "description": "The response cache.",
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "title": "CacheSettings",
+      "type": "object"
+    },
+    "ConsoleSettings": {
+      "additionalProperties": false,
+      "description": "How much the console prints.",
+      "properties": {
+        "level": {
+          "enum": [
+            "quiet",
+            "normal",
+            "verbose",
+            "debug"
+          ],
+          "title": "Level",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level"
+      ],
+      "title": "ConsoleSettings",
+      "type": "object"
+    },
+    "Dashboard": {
+      "additionalProperties": false,
+      "description": "The local dashboard server.",
+      "properties": {
+        "host": {
+          "const": "127.0.0.1",
+          "title": "Host",
+          "type": "string"
+        },
+        "port": {
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Port",
+          "type": "integer"
+        },
+        "poll_ms": {
+          "minimum": 100,
+          "title": "Poll Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "host",
+        "port",
+        "poll_ms"
+      ],
+      "title": "Dashboard",
+      "type": "object"
+    },
+    "EvalSettings": {
+      "additionalProperties": false,
+      "description": "Settings for `drivecars eval` (drivecars/evals.py). Every key has a default, so a pack with no `evals:` section\nstill loads.\n\n``k``: how many times each case runs (pass^k means all k runs passed). ``thresholds``: the least share of a bot's\ncases that must pass all k runs, by responsibility. ``must_pass_tags``: a case with one of these tags that fails\n(any of its k runs) fails the eval whatever the thresholds say. ``cases``: the folder of case files.",
+      "properties": {
+        "k": {
+          "default": 3,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "K",
+          "type": "integer"
+        },
+        "thresholds": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "rank",
+              "write",
+              "triage",
+              "review",
+              "map"
+            ]
+          },
+          "title": "Thresholds",
+          "type": "object"
+        },
+        "must_pass_tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Must Pass Tags",
+          "type": "array"
+        },
+        "cases": {
+          "default": "evals/cases",
+          "title": "Cases",
+          "type": "string"
+        }
+      },
+      "title": "EvalSettings",
+      "type": "object"
+    },
+    "InputSettings": {
+      "additionalProperties": false,
+      "description": "What preflight accepts from an inbox (preflight.py): optional files and the share of rows that must parse.",
+      "properties": {
+        "optional": {
+          "items": {
+            "enum": [
+              "events",
+              "changes",
+              "replies"
+            ],
+            "type": "string"
+          },
+          "title": "Optional",
+          "type": "array"
+        },
+        "min_parse_rate": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0.5,
+          "title": "Min Parse Rate",
+          "type": "number"
+        }
+      },
+      "title": "InputSettings",
+      "type": "object"
+    },
+    "Limits": {
+      "additionalProperties": false,
+      "description": "Caps that keep a run cheap, fast and finite.",
+      "properties": {
+        "max_bot_calls_per_run": {
+          "exclusiveMinimum": 0,
+          "title": "Max Bot Calls Per Run",
+          "type": "integer"
+        },
+        "max_cost_usd_per_run": {
+          "minimum": 0,
+          "title": "Max Cost Usd Per Run",
+          "type": "number"
+        },
+        "max_cost_usd_per_day": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Cost Usd Per Day"
+        },
+        "call_timeout_s": {
+          "exclusiveMinimum": 0,
+          "title": "Call Timeout S",
+          "type": "number"
+        },
+        "sdk_max_retries": {
+          "minimum": 0,
+          "title": "Sdk Max Retries",
+          "type": "integer"
+        },
+        "parallel_bot_calls": {
+          "minimum": 1,
+          "title": "Parallel Bot Calls",
+          "type": "integer"
+        },
+        "cache_warmup": {
+          "enum": [
+            "auto",
+            "off"
+          ],
+          "title": "Cache Warmup",
+          "type": "string"
+        },
+        "max_candidates_to_rank": {
+          "exclusiveMinimum": 0,
+          "title": "Max Candidates To Rank",
+          "type": "integer"
+        },
+        "max_untrusted_chars": {
+          "exclusiveMinimum": 0,
+          "title": "Max Untrusted Chars",
+          "type": "integer"
+        },
+        "circuit_breaker_failures": {
+          "exclusiveMinimum": 0,
+          "title": "Circuit Breaker Failures",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_bot_calls_per_run",
+        "max_cost_usd_per_run",
+        "call_timeout_s",
+        "sdk_max_retries",
+        "parallel_bot_calls",
+        "cache_warmup",
+        "max_candidates_to_rank",
+        "max_untrusted_chars",
+        "circuit_breaker_failures"
+      ],
+      "title": "Limits",
+      "type": "object"
+    },
+    "Paths": {
+      "additionalProperties": false,
+      "description": "Where the workspace keeps its state and outputs (relative to the workspace folder).",
+      "properties": {
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "activity": {
+          "title": "Activity",
+          "type": "string"
+        },
+        "cache": {
+          "title": "Cache",
+          "type": "string"
+        },
+        "runs": {
+          "title": "Runs",
+          "type": "string"
+        },
+        "alerts": {
+          "title": "Alerts",
+          "type": "string"
+        },
+        "outbox": {
+          "title": "Outbox",
+          "type": "string"
+        },
+        "bots": {
+          "title": "Bots",
+          "type": "string"
+        },
+        "skill": {
+          "title": "Skill",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "activity",
+        "cache",
+        "runs",
+        "alerts",
+        "outbox",
+        "bots",
+        "skill"
+      ],
+      "title": "Paths",
+      "type": "object"
+    },
+    "Pipeline": {
+      "additionalProperties": false,
+      "description": "Which bot does each job (bots/<name>.md).",
+      "properties": {
+        "rank": {
+          "minLength": 1,
+          "title": "Rank",
+          "type": "string"
+        },
+        "write": {
+          "minLength": 1,
+          "title": "Write",
+          "type": "string"
+        },
+        "triage": {
+          "minLength": 1,
+          "title": "Triage",
+          "type": "string"
+        },
+        "review": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Review",
+          "type": "array"
+        },
+        "map": {
+          "minLength": 1,
+          "title": "Map",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rank",
+        "write",
+        "triage",
+        "review",
+        "map"
+      ],
+      "title": "Pipeline",
+      "type": "object"
+    },
+    "Price": {
+      "additionalProperties": false,
+      "description": "US dollars per million tokens.",
+      "properties": {
+        "input": {
+          "minimum": 0,
+          "title": "Input",
+          "type": "number"
+        },
+        "output": {
+          "minimum": 0,
+          "title": "Output",
+          "type": "number"
+        },
+        "cache_write": {
+          "minimum": 0,
+          "title": "Cache Write",
+          "type": "number"
+        },
+        "cache_read": {
+          "minimum": 0,
+          "title": "Cache Read",
+          "type": "number"
+        }
+      },
+      "required": [
+        "input",
+        "output",
+        "cache_write",
+        "cache_read"
+      ],
+      "title": "Price",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Engine settings: config/drivecars.yaml.",
+  "properties": {
+    "backend": {
+      "enum": [
+        "api",
+        "claude-code",
+        "fake",
+        "replay"
+      ],
+      "title": "Backend",
+      "type": "string"
+    },
+    "paused": {
+      "title": "Paused",
+      "type": "boolean"
+    },
+    "paths": {
+      "$ref": "#/$defs/Paths"
+    },
+    "inputs": {
+      "$ref": "#/$defs/InputSettings"
+    },
+    "pipeline": {
+      "$ref": "#/$defs/Pipeline"
+    },
+    "limits": {
+      "$ref": "#/$defs/Limits"
+    },
+    "on_llm_failure": {
+      "enum": [
+        "fallback",
+        "abort"
+      ],
+      "title": "On Llm Failure",
+      "type": "string"
+    },
+    "approvals": {
+      "$ref": "#/$defs/Approvals"
+    },
+    "cache": {
+      "$ref": "#/$defs/CacheSettings"
+    },
+    "prices_usd_per_mtok": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Price"
+      },
+      "title": "Prices Usd Per Mtok",
+      "type": "object"
+    },
+    "evals": {
+      "$ref": "#/$defs/EvalSettings"
+    },
+    "dashboard": {
+      "$ref": "#/$defs/Dashboard"
+    },
+    "console": {
+      "$ref": "#/$defs/ConsoleSettings"
+    }
+  },
+  "required": [
+    "backend",
+    "paused",
+    "paths",
+    "pipeline",
+    "limits",
+    "on_llm_failure",
+    "approvals",
+    "cache",
+    "prices_usd_per_mtok",
+    "dashboard",
+    "console"
+  ],
+  "title": "AppConfig",
+  "type": "object"
+}

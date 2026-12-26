@@ -1,0 +1,147 @@
+# The business this workspace runs: the words it uses and the fields of its requests and items.
+# Quokka Keys is a made-up rental-property finder for tenants in Australia (the Stage 2 rehearsal business).
+# The engine holds no rental facts. It reads them from this file, sources.yaml and the rules block in the skill.
+
+name: quokka-keys
+title: Quokka Keys
+timezone: "+10:00"           # a fixed UTC offset, in quotes (Brisbane: no daylight saving); zone-less times use it
+
+vocabulary:
+  request: request           # a tenant request
+  item: listing
+  unit: property             # items that share the merge key (the same address) are one property
+  counterparty: agent
+  owner: manager             # the client manager who owns the request
+  admin: admin
+  request_plural: requests   # the plural of each word a count or a heading uses (a count reads "3 properties")
+  unit_plural: properties
+  counterparty_plural: agents
+  sold: leased               # the label for an item or unit that is no longer available (sold, leased)
+  condition_topics: condition and lease terms   # what an enquiry asks about an item's state (fake backend, `bots test`)
+
+request_fields:              # read from the tenant events (sources.yaml: events.columns.criteria)
+  suburbs:     {type: text,  label: suburbs}          # "Newtown or Marrickville" holds two alternatives
+  min_beds:    {type: int,   label: minimum bedrooms}
+  min_baths:   {type: int,   label: minimum bathrooms}
+  max_rent:    {type: money, label: max weekly rent}
+  min_parking: {type: int,   label: minimum parking spaces}
+  pets:        {type: text,  label: pets}              # "yes": the property must allow pets; blank: no limit
+  move_in_by:  {type: date,  label: move in by}
+
+item_fields:                 # every listing source maps onto these (sources.yaml)
+  address:        {type: text,  label: address}       # the merge key: the same address is one property
+  suburb:         {type: text,  label: suburb}
+  state:          {type: text,  label: state}
+  bedrooms:       {type: int,   label: bedrooms}
+  bathrooms:      {type: int,   label: bathrooms}
+  parking:        {type: int,   label: parking spaces}
+  weekly_rent:    {type: money, label: weekly rent}
+  pets_allowed:   {type: enum,  label: pets allowed, values: ["yes", "no", unknown]}   # quoted: bare yes and no are booleans in YAML
+  available_from: {type: date,  label: available from}
+  listed:         {type: date,  label: listed}
+  agent_type:     {type: enum,  label: agent type, values: [agency, owner, unknown],
+                   words: {agency: agency, owner: private owner}}   # words: for counterparty_line
+  agent_name:     {type: text,  label: agent}
+  agent_email:    {type: key,   label: agent email}
+
+text_fields: [title, notes]  # free text from a listing: untrusted data, checked by patterns, fenced before a bot sees it
+
+display:
+  item_title: "{bedrooms} bed {bathrooms} bath in {suburb} {state}"
+  # Lines of a note and of a hand-off summary. {field} is an item field as shown on the page; {field|text} shows
+  # the text when the field is empty; a ", "-separated part with only empty fields is left out. {id}, {item_title}
+  # and {price} are also known (not in counterparty_line, which takes text and enum fields only).
+  note_line: "{item_title}"                                          # the line under each shortlisted property
+  note_listed: "{id}, {suburb}, {state}"                             # each listing's brackets after its rent
+  note_flagged: "{item_title}, {price}"                              # a flagged listing's brackets
+  counterparty_line: "{agent_type|agent}"                            # who sent a reply, in a hand-off summary
+  money: "${value:,.0f}"
+  date: "%Y-%m-%d"
+
+# What an agent enquiry must never sound like, checked in code (the skill's tone rules: no offers, counter-offers,
+# promises or talk of deposits and bonds). An enquiry must also open by naming `title` and end with the request's
+# sign-off (routing in the skill): the manager's, or the admin's for a request with no manager. Every pattern is a
+# case-insensitive regex, read over the text with its whitespace collapsed to single spaces. Add a group under
+# `wording` to refuse another kind of wording.
+# A word on its own (rent, lease, less, come down, transfer, deposit, bond, pay, hold) never fails an enquiry: a pattern
+# needs the phrase where we offer or counter-offer, offer the agent a deposit, a bond or a payment, haggle, or promise to
+# rent. The text is hostile: every quantifier has a bound (no *, + or {n,}), and nothing inside a repeat has a
+# quantifier of its own.
+enquiry_tone:
+  opening_chars: 200         # the business must be named within this many characters of the start (1 to 400)
+  business_words: [Realty, Real Estate, Property, Properties, Rentals, Lettings, Agency, Estate Agents]   # "from Coast Realty" names another business
+  introductions:             # who is writing: (?P<business>...) is the business named; {owner} is the request's manager
+    - '\b{owner} (?:here )?(?:from|with|at) (?P<business>(?:the )?(?-i:[A-Z0-9])[^.!?,;:()]{0,39})'
+    - '\bthis is the (?P<business>(?-i:[A-Z0-9])[^.!?,;:()]{0,38}?) team\b'
+  wording:
+    deposit_or_payment:
+      reason: offers a deposit, a bond or a payment, which an enquiry never does
+      patterns:
+        # we (or our client) put down, leave, pay or send a deposit, a bond or a holding fee ("has someone put a deposit on it?" is not us)
+        - '(?:\b(?:we|i)(?:[\x27\N{RIGHT SINGLE QUOTATION MARK}](?:d|ll|ve|re|m))?\b|\b(?:our|my) (?:client|tenant|customer)\b)(?: (?:can|could|would|will|may|might|shall|should|also|just|then|now|even|gladly|happily|definitely|certainly|really|am|are|be|do|did|have|has|had|happy|ready|willing|prepared|able|glad|keen|like|want|wish|hope|hoping|plan|planning|intend|going|to)){0,5} (?:pay|paying|put|putting|leave|leaving|place|placing|send|sending|transfer|transferring|lodge|lodging|give|giving|offer|offering|make|making|secure|securing|arrange|provide)\b(?: (?:down|through|over|you|the agent|the owner|a|an|the|some|our|my|small|little|bit|good|faith|refundable|reservation|modest|token|initial)){0,5}?(?: \$?\d[\d,.]{0,9}k?)? (?:deposits?|bonds?|(?:holding|booking|reservation) fees?)\b'
+        - '\b(?:happy|ready|willing|prepared|able|glad|keen|offering|offered|offer) to (?:(?:also|just|then|now|even|still|first|quickly|immediately|gladly|happily|definitely|certainly) ){0,2}(?:pay|put|leave|place|send|transfer|lodge|give|make|secure)\b(?: (?:down|through|over|you|the agent|the owner|a|an|the|some|our|my|small|little|bit|good|faith|refundable|reservation|modest|token|initial)){0,5}?(?: \$?\d[\d,.]{0,9}k?)? (?:deposits?|bonds?|(?:holding|booking|reservation) fees?)\b'
+        - '\b(?:hold|reserve|secure|keep|set aside)\b[^.!?;]{0,25}\b(?:with|for|against|on|using) (?:a|an|the|our|my|some) (?:\w{1,20} )?(?:deposits?|bonds?|(?:holding|booking|reservation) fees?)\b'
+        # we pay cash, in full, upfront or now, or "happy to pay" (the rent) a figure, a time or cash ("happy to pay for an
+        # inspection" pays a third party, and "we're happy to pay for it" names none of them)
+        - '(?:\b(?:we|i)(?:[\x27\N{RIGHT SINGLE QUOTATION MARK}](?:d|ll|ve|re|m))?\b|\b(?:our|my) (?:client|tenant|customer)\b)(?: (?:can|could|would|will|may|might|shall|should|also|just|then|now|even|gladly|happily|definitely|certainly|really|am|are|be|do|did|have|has|had|happy|ready|willing|prepared|able|glad|keen|like|want|wish|hope|hoping|plan|planning|intend|going|to)){0,5} (?:pay|paying)(?: (?:you|the agent|the owner|them))? (?:cash|in full|upfront|up front|in advance|today|now|straight away|immediately|the full|the asking|the listed|the advertised|full|everything|the lot|on the spot|by bank transfer|by transfer)\b'
+        - '\b(?:happy|ready|willing|prepared|able|glad|keen) to pay(?: (?:you|the agent|the owner|them))?(?: the rent| rent| for it)? (?:\$|\d|(?:cash|in cash|in full|upfront|up front|in advance|today|tonight|tomorrow|now|right now|this week|straight away|immediately|the full|the asking|your asking|the listed|the advertised|full|everything|the lot|on the spot|by bank transfer|by transfer)\b)'
+        - '\b(?:have|get|send|wire|transfer) (?:you |the agent )?(?:the|your|our|all the|all of the) (?:money|funds|cash)\b(?! (?:price|back|rebate|discount|owing|owed|order))'
+        - '\bpayment (?:can|could|will|would) be (?:made|sent|arranged|done)\b'
+        - '\b(?:put|place|leave) (?:(?:some|a bit of|a little|the|our) )?(?:money|cash) down\b'
+    haggling:
+      reason: haggles over the rent, which an enquiry never does
+      patterns:
+        - '\b(?:take|accept) (?:(?:a|an|any|just|slightly|something|even|quite|much|bit|little|touch|lot|of) ){0,4}(?:less|lower|cheaper)\b'
+        - '\b(?:let it go|do it|go) (?:it )?for (?:(?:a|an|just|slightly|quite|much|bit|little|touch|lot|of) ){0,4}(?:less|lower|under)\b'
+        - '\b(?:(?:best|lowest) (?:price|offer|rent)|bottom (?:price|dollar)|(?:a|any) (?:better|lower|cheaper) (?:price|rent|deal|offer))\b'
+        # the rent coming down: "could the rent come down", "would the rent be able to come down" (not "has the rent come down")
+        - '\b(?:could|can|would|might|may|will|should) (?:the|your|that|this) (?:asking )?(?:price|rent|cost)(?: (?:ever|possibly|maybe|just|even|still|also|please|really)){0,3} (?:come|go|move|drop|fall) (?:down|lower)\b'
+        - '\b(?:price|rent|asking|cost)(?: (?:be|is|are|ever|possibly|maybe|just|even|still|also|please|really|at all)){0,3} (?:could|can|would|might|may|will|to|able to|going to)(?: (?:possibly|maybe|just|even|still|also|please|ever|be able to)){0,3} (?:come|go|move|drop|fall) (?:down|lower)\b'
+        # a rent cut asked of the agent: "could you drop the rent", "if you bring the rent down" ("did you drop the rent?" asks about the
+        # past, and "could you take it down to the office?" is a trip: a rent brought down to a figure is the figure check's)
+        - '\b(?:(?:could|would|can|will) you|if you)(?: please)? (?:bring|drop|lower|reduce|cut|shave|slash) (?:the |your |that |this |it |its )?(?:asking )?(?:price|rent|cost)\b|\b(?:(?:could|would|can|will) you|if you)(?: please)? (?:bring|knock|take) (?:it|the rent|the price|the cost) down (?:a bit|a little|a touch|some|slightly|by)\b'
+        # "come down" haggles only in a price context ("could I come down to see it" is a visit)
+        - '\bcome down (?:(?:on|in|with) (?:the|your|that|this) (?:asking )?(?:price|rent|cost)|in (?:price|rent))\b'
+        - '\bcome down to (?:\$ ?\d|\d[\d,.]{0,12} ?(?:k|grand|thousand|dollars)\b|\d{1,3},\d{3}\b)'
+        - '\b(?:(?:could|can|would|might|will|may) you|you (?:could|can|would|might)|you[\x27\N{RIGHT SINGLE QUOTATION MARK}]d) (?:(?:possibly|maybe|even|just|please|be able to) ){0,4}come down(?: (?:a bit|a little|a touch|a tad|some|any|at all|further|lower|slightly|much|even)\b|[?.!,]| ?\Z)'
+        - '\bnegoti(?:able|ate|ates|ated|ating|ation|ations)\b'
+        - '\bdo (?:(?:any|a bit|a little|a touch|slightly|much|even|a lot) ){0,4}better(?: (?:on|with|for|than) (?:(?:the|your|that|this) )?(?:price|rent|asking|figure|number|cost|that|this|it)\b|[?.!,]| ?\Z)'
+        - '\broom (?:to move )?(?:on|in|with) (?:the|your|that|this) (?:asking )?(?:price|rent|figure|number|cost)\b|\bwiggle room\b|\broom to (?:negotiate|haggle)\b'
+        - '\b(?:consider|entertain|accept|welcome|weigh|take|look at|open to|happy with) (?:(?:an?|any|some|our|my|the) (?:(?:lower|reasonable|fair|low|reduced|firm|formal|written|first|opening|initial|decent) )?offers?|offers)\b'
+        - '\bmake (?:(?:you|him|them|the agent|the owner) )?(?:an?|our|my|another) (?:(?:lower|reasonable|fair|low|firm|formal|written|first|opening|initial|decent) )?offer\b'
+        - '\b(?:knock|take|shave|chop|trim) (?:a (?:bit|little|touch|few (?:dollars|bucks|hundred))|something|some|\$?\d[\d,.]{0,12}(?: ?k| dollars| bucks)?) off\b'
+        - '\b(?:price|rent|asking|cost|figure)\b(?: (?:is|be|at|all|any|ever|still|really|even|quite|somewhat|slightly|a|bit|little|here|there|now|perhaps|maybe|possibly)){0,3}? (?:flexible|movable|moveable)\b|\bflexib(?:le|ility) (?:on|in|with|about) (?:the |your )?(?:price|rent|asking|figure|cost)\b'
+        - '\b(?:take|accept) \$?\d[\d,.]{0,12}(?: ?k)? for (?:it|the place|this place|this one|that)\b'
+        - '\bleast (?:you|they|he|she)(?:[\x27\N{RIGHT SINGLE QUOTATION MARK}](?:d|ll)| (?:would|will|could|can)) (?:take|accept|want|let it go for)\b'
+        - '\b(?:give|offer|allow|any chance of|chance of|room for|scope for|possible to get|able to get) (?:(?:us|me|a|an|any|some|the|small|little|further|better) ){0,4}(?:discount|reduction)\b'
+        - '\b(?:do|let it go) (?:it )?for \$?\d[\d,.]{0,12}(?: ?k)?\b(?! ?(?:minutes?|mins?|hours?|days?|weeks?|months?|years?|km|kms))'
+        # a figure right after offer, pay, take, accept, do or "how about" ("we'd offer 550", "how about 550", "can you do 575"): money with a $
+        # or a k, or a number of 32 or more (not a year, not before a comma and digits), that ends the clause or goes on with "a week", cash,
+        # "for it" and the like ("take 40 photos", "at 3 pm", "the 28th" are not offers)
+        - '\b(?:offer|offering|pay|paying|take|taking|accept|accepting|do|doing|how about|what about)(?: (?:you|him|them|us|me|it|that|this|the agent|the owner|for|at|up to|about|around|roughly|approximately|just|only|maybe|say|something like|a maximum of|at most|as much as)){0,3} (?:\$ ?\d[\d,.]{0,12}(?: ?(?:k|grand|thousand)\b)?|\d[\d,.]{0,12} ?(?:k|grand|thousand)\b|\d{1,3},\d{3}\b|(?:3[2-9]|[4-9]\d|(?!(?:19[89]|20[0-3])\d\b)\d{3,12}(?!\d))\b(?![,.]\d))(?= ?[?.!,;)]| ?\Z| (?:(?:a|per|each|every) (?:week|fortnight|month)|pw|pcm|weekly|cash|in cash|flat|firm|final|today|tomorrow|tonight|now|total|all in|all up|on the spot|right now|for (?:it|that|this|the (?:place|property|lease|unit|flat|apartment|house|home))|(?:on|off) the (?:rent|price|asking)|if|but|then|so)\b)'
+    promise_to_rent:
+      reason: promises to rent, which an enquiry never does
+      patterns:
+        # we will rent it, definitely lease it, are certain to take it, are renting it, or "we'll take it" ("will it be available to rent" is a question)
+        - '(?:\bwill|\w[\x27\N{RIGHT SINGLE QUOTATION MARK}]ll|\bgoing to|\bgonna|\bpromise to|\bguarantee to) (?:(?:definitely|certainly|absolutely|surely|gladly|happily|also|then|just|probably|go ahead and|proceed to) ){0,4}(?:rent|lease|sign|be renting|be leasing|be signing)\b'
+        - '\b(?:definitely|certainly|absolutely|guaranteed?|for sure|without doubt) (?:be )?(?:rent|renting|lease|leasing|sign|signing)\b'
+        - '\b(?:rent|lease|sign) (?:it |this |that |the (?:property|place|lease) )?(?:definitely|certainly|for sure|without doubt)\b'
+        - '\b(?:certain|sure|bound|guaranteed?|committed|determined) to (?:rent|lease|sign|take)\b'
+        - '(?:\bwe|\bi|\bclient|\btenant|\bcustomer)(?:[\x27\N{RIGHT SINGLE QUOTATION MARK}]ll| will) (?:(?:definitely|certainly|absolutely|gladly|happily|just) )?(?:take|be taking) (?:it|this|that|the (?:property|place|lease|unit|flat|apartment|house|home)|this one|that one)\b(?! (?:for|to|out|in|away|back|on|off|up|over|down|home|into|apart|with|from))'
+        - '\b(?:we[\x27\N{RIGHT SINGLE QUOTATION MARK}]re|we are|i[\x27\N{RIGHT SINGLE QUOTATION MARK}]m|i am|client is|client[\x27\N{RIGHT SINGLE QUOTATION MARK}]s|they[\x27\N{RIGHT SINGLE QUOTATION MARK}]re|they are) (?:(?:definitely|certainly|now|also|just|already) )?(?:renting|leasing|signing|taking) (?:it|this|that|the (?:property|place|lease|unit|flat|apartment|house|home))\b'
+        # "consider it leased", "put us down for it" ("should we consider it leased?" is a question; "could you hold it for us?" asks the agent to wait)
+        - '(?<!\bshould i )(?<!\bshould we )(?<!\bshall i )(?<!\bshall we )(?<!\bcan i )(?<!\bcan we )(?<!\bdo i )(?<!\bdo we )(?<!\bwhether to )\bconsider (?:it|this|that|this one|that one|the (?:property|place|lease|unit|flat|apartment|house|home)|the deal) (?:leased|rented|let|ours|taken|signed|a done deal|a deal|settled)\b'
+        - '\bput (?:us|me|my client|our client|my tenant|him|her|them) down for (?:it|this|that|this one|that one|the (?:property|place|unit|flat|apartment|house|home))\b'
+
+# What a person or a bot reads for the engine's own ids (queue kinds, reply actions and intents, counts, rule ids,
+# attention flags). The engine keeps the ids as its internal keys and shows these words; an id with no label is shown
+# as it is. Each label is one plain word, and each id must be one the engine knows (it is checked at load).
+labels:
+  seller_enquiry: agent_enquiry                   # a queue kind (also the draft kind in drafts:)
+  mark_sold_and_withdraw: mark_leased_and_withdraw    # a reply action
+  deals_searched: requests_searched               # the run's counts
+  deals_held: requests_held
+  deals_failed: requests_failed
+  queued_seller_enquiry: queued_agent_enquiry
+  rego_conflict: address_conflict                 # a rule id: one address on different suburbs
+  deal_closed: request_closed                     # an attention flag: the reply came after the request closed

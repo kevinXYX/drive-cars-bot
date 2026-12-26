@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Runtime output at the repo root only. The leading / stops these patterns matching inside handback/, which is committed (alert files included).
+/state/
+/runs/
+/outbox/
+/alerts/
+# The same runtime folders in a pack workspace (python -m drivecars --root packs/<name> ...).
+/packs/*/state/
+/packs/*/runs/
+/packs/*/outbox/
+/packs/*/alerts/
+.drivecars-run.lock
+data/run3/
+*.bak-*
+
+# Secrets never go in the repo
+.env

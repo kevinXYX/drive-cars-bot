@@ -1,0 +1,3 @@
+event_id,time,pipeline,deal_id,from_stage,to_stage,customer,salesman,make,model,variant_keywords,year_min,year_max,max_km,budget,notes
+EV-08,2026-12-22T09:00+10:00,B2C,DC-607,Sourcing,Lost,Grace H.,Daynan,Mazda,CX-5,,2019,,80000,30000,Bought elsewhere.
+EV-09,2026-12-22T09:15+10:00,B2C,DC-609,New,Sourcing,Olivia Q.,Jack,Toyota,RAV4,hybrid,2021,,80000,40000,

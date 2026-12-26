@@ -1,0 +1,46 @@
+# The test suite on Linux and Windows. No secrets, no deploy, no live (paid) tests: tests marked "live" stay skipped,
+# and nothing here sets ANTHROPIC_API_KEY or runs a model. It runs the Linux file lock and the POSIX paths for real.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: pytest (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.lock
+            requirements-mcp.lock
+            requirements-dev.lock
+      # The pinned requirements plus the optional MCP extra (pyproject.toml, extra "mcp"), so the MCP tests run here
+      # and are not skipped. The extra pins fastmcp; requirements-mcp.lock pins every package fastmcp pulls in, so
+      # none of them floats. The package itself goes in editable, so `python -m drivecars.mcp_server` works anywhere.
+      # A unit test keeps the pin, the extra and the lock equal.
+      - name: Install the pinned requirements and the MCP extra
+        run: python -m pip install -r requirements.lock -c requirements-mcp.lock -e ".[mcp]"
+      # The lint and type tools: pinned in the dev extra (pyproject.toml); requirements-dev.lock pins them and every
+      # package mypy pulls in, so none of them floats. They run on both systems because mypy reads the Windows or the
+      # POSIX branch of the file-lock code on each.
+      - name: Install the pinned lint and type tools
+        run: python -m pip install -c requirements-dev.lock -e ".[dev]"
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Type check (mypy)
+        run: mypy drivecars
+      - name: Run the tests
+        run: python -m pytest -q

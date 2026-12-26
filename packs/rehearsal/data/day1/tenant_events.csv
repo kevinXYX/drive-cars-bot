@@ -1,0 +1,9 @@
+event_id,at,pipeline,request_ref,from_stage,to_stage,tenant,manager,suburbs,min_beds,min_baths,max_rent,min_parking,pets,move_in_by,notes
+EV-01,2026-12-21T08:02+10:00,Tenant,TR-101,New,Searching,Priya N.,Hannah,West End,2,1,700,1,,2027-01-15,
+EV-02,2026-12-21T08:10+10:00,Tenant,TR-102,Assigned,Searching,Sam T.,Marcus,Newtown or Marrickville,3,2,1100,,yes,2027-02-01,Wants a courtyard.
+EV-03,2026-12-21T08:15+10:00,Tenant,TR-103,Searching,Viewing,Jordan K.,Dana,Newtown,2,,900,,,,
+EV-04,2026-12-21T08:20+10:00,Landlord,LL-77,Prospect,Searching,Quandong Holdings Pty Ltd,Owen,,,,,,,,
+EV-05,2026-12-21T08:31+10:00,Tenant,TR-105,New,Searching,Ellis W.,,Fitzroy,1,,650,,,,Not assigned yet.
+EV-06,2026-12-21T08:40+10:00,Tenant,TR-106,Assigned,Searching,Robin G.,Dana,,,,,,,,Tenant unsure what they want.
+EV-07,2026-12-21T08:55+10:00,Tenant,TR-107,Assigned,Searching,Taylor H.,Owen,Paddington,2,,800,,,2027-01-31,
+EV-02,2026-12-21T08:10+10:00,Tenant,TR-102,Assigned,Searching,Sam T.,Marcus,Newtown or Marrickville,3,2,1100,,yes,2027-02-01,Wants a courtyard.

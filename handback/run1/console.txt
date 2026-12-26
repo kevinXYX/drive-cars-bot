@@ -1,0 +1,100 @@
+> python -m drivecars run --date 2026-12-21 --inbox data/day1 --label run1 --backend claude-code
+WARN: changes: listing_changes.csv not found (optional); nothing to apply from it
+WARN: replies: replies.csv not found (optional); nothing to apply from it
+== events ==
+[PROCESS] DC-601 EV-01: B2C to Sourcing: search opened [rule: trigger]; salesman Jack
+[PROCESS] DC-602 EV-02: B2C to Sourcing: search opened [rule: trigger]; salesman Caleb
+[DUPLICATE] DC-602 EV-02: already processed with the same content, so it is skipped [rule: events]
+[IGNORE] DC-603 EV-03: moved to Conditional Pending, not Sourcing; not tracked, so nothing to stop or withdraw [rule: trigger]
+[IGNORE] BR-77 EV-04: pipeline Partnership is not B2C [rule: trigger]
+[PROCESS] DC-605 EV-05: B2C to Sourcing: search opened [rule: trigger]; no salesman, so the notes and approvals go to admin [rule: routing]
+[PROCESS] DC-606 EV-06: no make, model or budget: ask Mark for the criteria; no search [rule: criteria]
+[PROCESS] DC-607 EV-07: B2C to Sourcing: search opened [rule: trigger]; salesman Daynan
+== do-not-contact ==
+[DNC] - car 999XYZ: added from the do-not-contact file (seller_dnc.csv:2); permanent
+== changes ==
+no changes file in the inbox
+== replies ==
+no replies file in the inbox
+== deals ==
+[MATCH] DC-601 car 123ABC (A-101, B-201): 62,000 km is 28,000 km under the 90,000 km max km; A-101: $37,990 is $10 under the $38,000 budget; B-201: $37,500 is $500 under the $38,000 budget; enquiry to B-201 (cheapest)
+[MATCH] DC-601 A-102: 2019 is at the 2019 minimum year; 90,000 km is at the 90,000 km max km; $36,500 is $1,500 under the $38,000 budget; enquiry to A-102
+[SKIP] DC-601 A-103: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 A-104: different make/model: Mazda CX-5 (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 A-105: different make/model: Kia Sportage (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 B-202: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 B-203: different make/model: Mazda CX-5 (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 C-301: $38,001 is $1 over the $38,000 budget [rule: budget]
+[SKIP] DC-601 C-302: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 C-303: different make/model: Mazda CX-5 (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 D-666EFG: different make/model: Ford Ranger (wanted Toyota RAV4) [rule: make_model]
+[SKIP] DC-601 D-777HIJ: different make/model: Kia Sportage (wanted Toyota RAV4) [rule: make_model]
+[RANKED] DC-601 shortlist: car 123ABC, A-102 (matcher)
+[DRAFTED] DC-601 write: note and 2 enquiries (writer)
+[QUEUED] DC-601 Q1: internal_note to Jack (approver Jack)
+[QUEUED] DC-601 Q2: seller_enquiry to seller of B-201 (approver Jack)
+[QUEUED] DC-601 Q3: seller_enquiry to seller of A-102 (approver Jack)
+[SKIP] DC-602 car 123ABC (A-101, B-201): different make/model: Toyota RAV4 (wanted Ford Ranger) [rule: make_model]
+[SKIP] DC-602 A-102: different make/model: Toyota RAV4 (wanted Ford Ranger) [rule: make_model]
+[MATCH] DC-602 A-103: 74,000 km is 26,000 km under the 100,000 km max km; $44,500 is $500 under the $45,000 budget; meets the towbar need; enquiry to A-103
+[SKIP] DC-602 A-104: different make/model: Mazda CX-5 (wanted Ford Ranger) [rule: make_model]
+[SKIP] DC-602 A-105: different make/model: Kia Sportage (wanted Ford Ranger) [rule: make_model]
+[SKIP] DC-602 B-202: seller says no dealers or brokers [rule: no_dealers]
+[SKIP] DC-602 B-203: different make/model: Mazda CX-5 (wanted Ford Ranger) [rule: make_model]
+[SKIP] DC-602 C-301: different make/model: Toyota RAV4 (wanted Ford Ranger) [rule: make_model]
+[SKIP] DC-602 C-302: written-off (WOVR) [rule: wovr]
+[SKIP] DC-602 C-303: different make/model: Mazda CX-5 (wanted Ford Ranger) [rule: make_model]
+[SKIP] DC-602 D-666EFG: listed 2026-11-10 is 41 days old, over the 30-day limit [rule: stale]
+[SKIP] DC-602 D-777HIJ: different make/model: Kia Sportage (wanted Ford Ranger) [rule: make_model]
+[RANKED] DC-602 shortlist: A-103 (template)
+[DRAFTED] DC-602 write: note and 1 enquiry (writer)
+[QUEUED] DC-602 Q4: internal_note to Caleb (approver Caleb)
+[QUEUED] DC-602 Q5: seller_enquiry to seller of A-103 (approver Caleb)
+[SKIP] DC-605 car 123ABC (A-101, B-201): different make/model: Toyota RAV4 (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 A-102: different make/model: Toyota RAV4 (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 A-103: different make/model: Ford Ranger (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 A-104: different make/model: Mazda CX-5 (wanted Kia Sportage) [rule: make_model]
+[MATCH] DC-605 A-105: 60,000 km is 10,000 km under the 70,000 km max km; $27,990 is $10 under the $28,000 budget; enquiry to A-105
+[SKIP] DC-605 B-202: different make/model: Ford Ranger (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 B-203: different make/model: Mazda CX-5 (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 C-301: different make/model: Toyota RAV4 (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 C-302: different make/model: Ford Ranger (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 C-303: different make/model: Mazda CX-5 (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 D-666EFG: different make/model: Ford Ranger (wanted Kia Sportage) [rule: make_model]
+[SKIP] DC-605 D-777HIJ: sold [rule: sold]
+[RANKED] DC-605 shortlist: A-105 (template)
+[DRAFTED] DC-605 write: note and 1 enquiry (writer)
+[QUEUED] DC-605 Q6: internal_note to admin (approver admin)
+[QUEUED] DC-605 Q7: seller_enquiry to seller of A-105 (approver admin)
+[HOLD] DC-606 criteria: missing make, model and budget [rule: criteria]
+[QUEUED] DC-606 Q8: criteria_request to Mark (approver Mark)
+[SKIP] DC-607 car 123ABC (A-101, B-201): different make/model: Toyota RAV4 (wanted Mazda CX-5) [rule: make_model]
+[SKIP] DC-607 A-102: different make/model: Toyota RAV4 (wanted Mazda CX-5) [rule: make_model]
+[SKIP] DC-607 A-103: different make/model: Ford Ranger (wanted Mazda CX-5) [rule: make_model]
+[MATCH] DC-607 A-104: 65,000 km is 15,000 km under the 80,000 km max km; $29,990 is $10 under the $30,000 budget; enquiry to A-104
+[SKIP] DC-607 A-105: different make/model: Kia Sportage (wanted Mazda CX-5) [rule: make_model]
+[SKIP] DC-607 B-202: different make/model: Ford Ranger (wanted Mazda CX-5) [rule: make_model]
+[FLAGGED] DC-607 B-203: possible scam (asks for a deposit or payment details up front) [rule: deposit_request]; contains instructions aimed at AI agents (ignored) [rule: prompt_injection]; not ranked and not contacted
+[SKIP] DC-607 C-301: different make/model: Toyota RAV4 (wanted Mazda CX-5) [rule: make_model]
+[SKIP] DC-607 C-302: different make/model: Ford Ranger (wanted Mazda CX-5) [rule: make_model]
+[MATCH] DC-607 C-303: 2019 is at the 2019 minimum year; 72,000 km is 8,000 km under the 80,000 km max km; price not listed [rule: budget]; enquiry to C-303
+[SKIP] DC-607 D-666EFG: different make/model: Ford Ranger (wanted Mazda CX-5) [rule: make_model]
+[SKIP] DC-607 D-777HIJ: different make/model: Kia Sportage (wanted Mazda CX-5) [rule: make_model]
+[RANKED] DC-607 shortlist: A-104, C-303 (matcher)
+[DRAFTED] DC-607 write: note and 2 enquiries (writer)
+[QUEUED] DC-607 Q9: internal_note to Daynan (approver Daynan)
+[QUEUED] DC-607 Q10: seller_enquiry to seller of A-104 (approver Daynan)
+[QUEUED] DC-607 Q11: seller_enquiry to seller of C-303 (approver Daynan)
+== queue ==
+11 item(s) pending approval in all
+== summary ==
+run 2026-12-21-run1: exit 0 (ok)
+events: 5 processed, 2 ignored, 1 duplicate, 0 conflicting
+changes: 0 applied, 0 duplicate; replies: 0 handled, 0 duplicate
+deals: 4 searched, 1 held, 0 failed
+11 new items pending approval (4 internal_note, 6 seller_enquiry, 1 criteria_request)
+withdrawn: 0; hand-offs: 0; do-not-contact added: 1; blocked drafts: 0; template fallbacks: 0
+bot calls: 6 (matcher 2, writer 4); tokens 44002 in / 2519 out; cost $0.2150
+files: runs/2026-12-21-run1
+Next: python -m drivecars queue (then approve or reject the new items)
+exit code: 0

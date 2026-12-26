@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=./schemas/drivecars.schema.json
+# Engine settings for this workspace. Every key is validated at start-up: a typo is an error, not a silent default.
+
+backend: api                 # api | claude-code | fake | replay (the --backend flag overrides it)
+paused: false                # true: every run prints "paused" and exits 0 (a state/PAUSE file does the same)
+
+paths:
+  state: state/drivecars.db
+  activity: state/activity.jsonl
+  cache: state/llm_cache
+  runs: runs
+  alerts: alerts
+  outbox: outbox/outbox.jsonl
+  bots: bots
+  skill: skills/drive-cars
+
+inputs:                      # what preflight accepts from an inbox before the run touches any state
+  optional: [changes, replies]   # day files that may be missing (a WARN line); the listing sources and the DNC file never are
+  min_parse_rate: 0.5        # of a file's non-blank rows, at least this share must parse, or the run stops (exit 2)
+
+pipeline:                   # which bot does each job (bots/<name>.md)
+  rank: matcher
+  write: writer
+  triage: triage
+  review: []                 # e.g. [tone_check]: review bots see every draft before it is queued
+  map: mapper                # used by "sources add" only
+
+limits:
+  max_bot_calls_per_run: 40
+  max_cost_usd_per_run: 2.00
+  max_cost_usd_per_day: 5.00
+  call_timeout_s: 180
+  sdk_max_retries: 3
+  parallel_bot_calls: 4
+  cache_warmup: auto         # auto: the first call of a bot with 3+ calls runs alone so the rest read the prompt cache
+  max_candidates_to_rank: 20
+  max_untrusted_chars: 400
+  circuit_breaker_failures: 3
+
+on_llm_failure: fallback     # fallback: template text and exit 10 | abort: roll back and exit 1
+
+approvals:
+  recheck_on_approve: true   # re-check do-not-contact, contacts, listing and deal before approving
+  stale_after_days: 3        # pending longer than this: attention flag "stale draft"
+  auto_approve_internal: false
+
+cache:
+  enabled: true              # identical bot calls are answered from state/llm_cache at no cost
+
+prices_usd_per_mtok:         # for the run log; claude-code costs are the CLI's own estimate
+  claude-opus-5-5:   {input: 4.00, output: 20.00, cache_write: 5.00,  cache_read: 0.20}
+  claude-sonnet-5-5: {input: 2.00, output: 10.00, cache_write: 2.50,  cache_read: 0.10}
+  claude-haiku-5-5:  {input: 0.10, output: 0.50,  cache_write: 0.125, cache_read: 0.01}
+  # Models the server-side fallback may answer with (shared/model-migration.md:1014 and :2213), so a fallback call is priced:
+  claude-opus-5:     {input: 5.00, output: 25.00, cache_write: 6.25,  cache_read: 0.50}   # models.md:84 ($5/$25); cache x1.25 / x0.1 (prompt-caching.md:144)
+  claude-opus-4-8:   {input: 5.00, output: 25.00, cache_write: 6.25,  cache_read: 0.50}   # models.md:84 ("Opus 4.8's pricing ($5/$25)"); same cache multipliers
+  claude-sonnet-5:   {input: 2.00, output: 10.00, cache_write: 2.50,  cache_read: 0.20}   # models.md:89 ($2/$10); model-migration.md:2104: same 5-minute cache writes ($2.50), and Sonnet 5.5's $0.10 cache read is "half Claude Sonnet 5's rate"
+
+evals:                       # `python -m drivecars eval`; every key may be left out (these are the defaults)
+  k: 3                       # each case runs k times (1 to 20); pass@k = some run passed, pass^k = every run passed
+  thresholds: {triage: 0.95, rank: 0.9, write: 0.9, map: 0.75, review: 0.8}   # least share of cases with pass^k, per job
+  must_pass_tags: [stop]     # any failure on a case with one of these tags fails the eval (exit 5)
+  cases: evals/cases         # the folder of case files
+
+dashboard:
+  host: 127.0.0.1
+  port: 8787
+  poll_ms: 1000
+
+console:
+  level: normal              # quiet | normal | verbose | debug

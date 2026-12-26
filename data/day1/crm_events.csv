@@ -1,0 +1,9 @@
+event_id,time,pipeline,deal_id,from_stage,to_stage,customer,salesman,make,model,variant_keywords,year_min,year_max,max_km,budget,notes
+EV-01,2026-12-21T08:02+10:00,B2C,DC-601,New,Sourcing,Amelia R.,Jack,Toyota,RAV4,hybrid,2019,2022,90000,38000,
+EV-02,2026-12-21T08:10+10:00,B2C,DC-602,Assigned,Sourcing,Ben S.,Caleb,Ford,Ranger,XLT 4x4,2020,,100000,45000,Needs a towbar.
+EV-03,2026-12-21T08:15+10:00,B2C,DC-603,Sourcing,Conditional Pending,Chloe M.,Matthew,Honda,CR-V,,2018,,110000,30000,
+EV-04,2026-12-21T08:20+10:00,Partnership,BR-77,Prospect Finance Broker,Sourcing,Coast Finance Pty Ltd,Mark,,,,,,,,
+EV-05,2026-12-21T08:31+10:00,B2C,DC-605,New,Sourcing,Ella W.,,Kia,Sportage,,2020,,70000,28000,Not assigned yet.
+EV-06,2026-12-21T08:40+10:00,B2C,DC-606,Assigned,Sourcing,Finn G.,Mark,,,,,,,,Customer unsure what they want.
+EV-07,2026-12-21T08:55+10:00,B2C,DC-607,Assigned,Sourcing,Grace H.,Daynan,Mazda,CX-5,,2019,,80000,30000,
+EV-02,2026-12-21T08:10+10:00,B2C,DC-602,Assigned,Sourcing,Ben S.,Caleb,Ford,Ranger,XLT 4x4,2020,,100000,45000,Needs a towbar.

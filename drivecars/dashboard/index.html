@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live dashboard</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="app-title">Bots</h1>
+  <div id="chips" class="chips"></div>
+</header>
+<div id="banner" class="banner" hidden></div>
+<main>
+  <section class="panel wide">
+    <h2>Run</h2>
+    <div id="run"></div>
+  </section>
+  <section class="panel wide">
+    <h2>Bots</h2>
+    <div id="bots" class="cards"></div>
+  </section>
+  <section class="panel">
+    <h2>Live feed</h2>
+    <div id="feed" class="feed scroll"></div>
+  </section>
+  <section class="panel">
+    <h2>Queue <span id="queue-count" class="count"></span></h2>
+    <div id="queue" class="scroll"></div>
+  </section>
+  <section class="panel">
+    <h2><span id="requests-title">Requests</span> <span id="requests-count" class="count"></span></h2>
+    <div id="requests" class="scroll"></div>
+  </section>
+  <section class="panel">
+    <h2>Hand-offs <span id="handoffs-count" class="count"></span></h2>
+    <div id="handoffs" class="scroll"></div>
+  </section>
+  <section class="panel">
+    <h2>Do not contact <span id="dnc-count" class="count"></span></h2>
+    <div id="dnc" class="scroll"></div>
+  </section>
+  <section class="panel">
+    <h2>Alerts <span id="alerts-count" class="count"></span></h2>
+    <div id="alerts" class="scroll"></div>
+  </section>
+  <section class="panel wide">
+    <h2>Run history</h2>
+    <div id="runs" class="scroll"></div>
+  </section>
+  <section class="panel wide">
+    <h2>Trace</h2>
+    <div id="traces" class="scroll"></div>
+  </section>
+</main>
+<script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,947 @@
+{
+  "$defs": {
+    "ChangeColumns": {
+      "additionalProperties": false,
+      "description": "Engine role -> column in the changes file.",
+      "properties": {
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "change": {
+          "minLength": 1,
+          "title": "Change",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "id",
+        "change"
+      ],
+      "title": "ChangeColumns",
+      "type": "object"
+    },
+    "ChangeKinds": {
+      "additionalProperties": false,
+      "description": "The words the changes file uses for each kind of change.",
+      "properties": {
+        "sold": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Sold",
+          "type": "array"
+        },
+        "new_listing": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "New Listing",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sold",
+        "new_listing"
+      ],
+      "title": "ChangeKinds",
+      "type": "object"
+    },
+    "ChangesInput": {
+      "additionalProperties": false,
+      "description": "The listing changes file.",
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "format": {
+          "default": "csv",
+          "enum": [
+            "csv",
+            "tsv",
+            "json",
+            "jsonl",
+            "xlsx",
+            "sqlite"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "delimiter": {
+          "anyOf": [
+            {
+              "maxLength": 1,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delimiter"
+        },
+        "table": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Table"
+        },
+        "sheet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sheet"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "records_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Records Path"
+        },
+        "columns": {
+          "$ref": "#/$defs/ChangeColumns"
+        },
+        "kinds": {
+          "$ref": "#/$defs/ChangeKinds"
+        },
+        "new_listing_patterns": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "New Listing Patterns",
+          "type": "object"
+        }
+      },
+      "required": [
+        "file",
+        "columns",
+        "kinds"
+      ],
+      "title": "ChangesInput",
+      "type": "object"
+    },
+    "DncInput": {
+      "additionalProperties": false,
+      "description": "The do-not-contact file. Columns: the merge key field, note and logged_at.",
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "format": {
+          "default": "csv",
+          "enum": [
+            "csv",
+            "tsv",
+            "json",
+            "jsonl",
+            "xlsx",
+            "sqlite"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "delimiter": {
+          "anyOf": [
+            {
+              "maxLength": 1,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delimiter"
+        },
+        "table": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Table"
+        },
+        "sheet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sheet"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "records_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Records Path"
+        },
+        "columns": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "minProperties": 1,
+          "title": "Columns",
+          "type": "object"
+        }
+      },
+      "required": [
+        "file",
+        "columns"
+      ],
+      "title": "DncInput",
+      "type": "object"
+    },
+    "EventColumns": {
+      "additionalProperties": false,
+      "description": "Engine role -> column in the events file.",
+      "properties": {
+        "event_id": {
+          "minLength": 1,
+          "title": "Event Id",
+          "type": "string"
+        },
+        "time": {
+          "minLength": 1,
+          "title": "Time",
+          "type": "string"
+        },
+        "pipeline": {
+          "minLength": 1,
+          "title": "Pipeline",
+          "type": "string"
+        },
+        "request_id": {
+          "minLength": 1,
+          "title": "Request Id",
+          "type": "string"
+        },
+        "to_stage": {
+          "minLength": 1,
+          "title": "To Stage",
+          "type": "string"
+        },
+        "from_stage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Stage"
+        },
+        "customer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Customer"
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Owner"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "criteria": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Criteria",
+          "type": "object"
+        }
+      },
+      "required": [
+        "event_id",
+        "time",
+        "pipeline",
+        "request_id",
+        "to_stage"
+      ],
+      "title": "EventColumns",
+      "type": "object"
+    },
+    "EventsInput": {
+      "additionalProperties": false,
+      "description": "The CRM events file.",
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "format": {
+          "default": "csv",
+          "enum": [
+            "csv",
+            "tsv",
+            "json",
+            "jsonl",
+            "xlsx",
+            "sqlite"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "delimiter": {
+          "anyOf": [
+            {
+              "maxLength": 1,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delimiter"
+        },
+        "table": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Table"
+        },
+        "sheet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sheet"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "records_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Records Path"
+        },
+        "columns": {
+          "$ref": "#/$defs/EventColumns"
+        }
+      },
+      "required": [
+        "file",
+        "columns"
+      ],
+      "title": "EventsInput",
+      "type": "object"
+    },
+    "FieldMap": {
+      "additionalProperties": false,
+      "description": "How one item field (or a composite such as vehicle) is read: a column, several columns or a fixed value.",
+      "properties": {
+        "column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column"
+        },
+        "columns": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Columns"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "parse": {
+          "anyOf": [
+            {
+              "enum": [
+                "int",
+                "number",
+                "money",
+                "km",
+                "date",
+                "key",
+                "text",
+                "enum",
+                "location",
+                "catalog_text",
+                "regex"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parse"
+        },
+        "pattern": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pattern"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "enum": [
+                "int",
+                "number",
+                "money",
+                "date",
+                "text",
+                "key",
+                "enum"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Type"
+        }
+      },
+      "title": "FieldMap",
+      "type": "object"
+    },
+    "IdSpec": {
+      "additionalProperties": false,
+      "description": "How a listing gets its id: a column, or a template over column names such as \"D-{plate}\".",
+      "properties": {
+        "column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column"
+        },
+        "template": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Template"
+        }
+      },
+      "title": "IdSpec",
+      "type": "object"
+    },
+    "ListingSource": {
+      "additionalProperties": false,
+      "description": "One listing source: its file, id, field mappings and status.",
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "format": {
+          "default": "csv",
+          "enum": [
+            "csv",
+            "tsv",
+            "json",
+            "jsonl",
+            "xlsx",
+            "sqlite"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "delimiter": {
+          "anyOf": [
+            {
+              "maxLength": 1,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delimiter"
+        },
+        "table": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Table"
+        },
+        "sheet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sheet"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "records_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Records Path"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/IdSpec"
+        },
+        "fields": {
+          "additionalProperties": {
+            "$ref": "#/$defs/FieldMap"
+          },
+          "minProperties": 1,
+          "title": "Fields",
+          "type": "object"
+        },
+        "text": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Text",
+          "type": "object"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatusSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "empty_file": {
+          "default": "fail",
+          "enum": [
+            "fail",
+            "allow"
+          ],
+          "title": "Empty File",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "label",
+        "code",
+        "id",
+        "fields"
+      ],
+      "title": "ListingSource",
+      "type": "object"
+    },
+    "RepliesInput": {
+      "additionalProperties": false,
+      "description": "The seller replies file.",
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "format": {
+          "default": "csv",
+          "enum": [
+            "csv",
+            "tsv",
+            "json",
+            "jsonl",
+            "xlsx",
+            "sqlite"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "delimiter": {
+          "anyOf": [
+            {
+              "maxLength": 1,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delimiter"
+        },
+        "table": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Table"
+        },
+        "sheet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sheet"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "records_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Records Path"
+        },
+        "columns": {
+          "$ref": "#/$defs/ReplyColumns"
+        }
+      },
+      "required": [
+        "file",
+        "columns"
+      ],
+      "title": "RepliesInput",
+      "type": "object"
+    },
+    "ReplyColumns": {
+      "additionalProperties": false,
+      "description": "Engine role -> column in the replies file.",
+      "properties": {
+        "listing_id": {
+          "minLength": 1,
+          "title": "Listing Id",
+          "type": "string"
+        },
+        "received_at": {
+          "minLength": 1,
+          "title": "Received At",
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "listing_id",
+        "received_at",
+        "message"
+      ],
+      "title": "ReplyColumns",
+      "type": "object"
+    },
+    "StatusSpec": {
+      "additionalProperties": false,
+      "description": "A status column and the values that mean the listing is sold.",
+      "properties": {
+        "column": {
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "sold_values": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Sold Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "column",
+        "sold_values"
+      ],
+      "title": "StatusSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Input adapters and mappings: config/sources.yaml.",
+  "properties": {
+    "listing_sources": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ListingSource"
+      },
+      "minProperties": 1,
+      "title": "Listing Sources",
+      "type": "object"
+    },
+    "aliases": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "default": {},
+      "title": "Aliases",
+      "type": "object"
+    },
+    "catalog": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "default": {},
+      "title": "Catalog",
+      "type": "object"
+    },
+    "events": {
+      "$ref": "#/$defs/EventsInput"
+    },
+    "changes": {
+      "$ref": "#/$defs/ChangesInput"
+    },
+    "replies": {
+      "$ref": "#/$defs/RepliesInput"
+    },
+    "dnc": {
+      "$ref": "#/$defs/DncInput"
+    }
+  },
+  "required": [
+    "listing_sources",
+    "events",
+    "changes",
+    "replies",
+    "dnc"
+  ],
+  "title": "Sources",
+  "type": "object"
+}

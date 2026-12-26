@@ -1,0 +1,110 @@
+# How each input file maps onto the pack's fields (config/pack.yaml).
+# Two listing sources in two formats: a JSON portal feed and an XLSX agency sheet, each with its own column names.
+# A new source or format is a new entry here.
+
+listing_sources:
+  portal:
+    label: Portal feed (JSON)
+    file: portal_feed.json
+    code: P                          # the code the changes file uses in its "source" column
+    format: json
+    records_path: listings           # the array of listings inside the file
+    id: {column: ref}
+    fields:
+      address:        {column: street,       parse: text}
+      suburb:         {column: suburb,       parse: text}
+      state:          {column: state,        parse: text}
+      bedrooms:       {column: beds,         parse: int}
+      bathrooms:      {column: baths,        parse: int}
+      parking:        {column: car_spaces,   parse: int}
+      weekly_rent:    {column: rent_pw,      parse: money}   # a number, or "$620"; "Contact agent" reads as rent not listed
+      pets_allowed:   {column: pets,         parse: enum}
+      available_from: {column: available,    parse: date}
+      listed:         {column: listed_on,    parse: date}
+      agent_type:     {column: kind,         parse: enum}
+      agent_name:     {column: agency,       parse: text}
+      agent_email:    {column: agency_email, parse: key}
+    text: {title: headline, notes: description}
+    status: null                     # no status column: active until a change or a reply says otherwise
+    empty_file: fail                 # fail | allow (a header-only file)
+
+  sheet:
+    label: Agency sheet (XLSX)
+    file: agency_sheet.xlsx
+    code: S
+    format: xlsx
+    sheet: Lettings
+    id: {column: Listing ID}
+    fields:
+      address:        {column: Address,        parse: text}
+      suburb:         {column: Suburb,         parse: text}
+      state:          {column: State,          parse: text}
+      bedrooms:       {column: Bedrooms,       parse: int}
+      bathrooms:      {column: Bathrooms,      parse: int}
+      parking:        {column: Parking,        parse: int}
+      weekly_rent:    {column: Weekly Rent,    parse: money}
+      pets_allowed:   {column: Pets,           parse: enum}    # "Ask agent" is not one of the values: pets unknown
+      available_from: {column: Available From, parse: date}    # an Excel day number or text
+      listed:         {column: Date Listed,    parse: date}
+      agent_type:     {column: Agent Type,     parse: enum}
+      agent_name:     {column: Agency,         parse: text}
+      agent_email:    {column: Agent Email,    parse: key}
+    text: {title: Title, notes: Notes}
+    status: null
+    empty_file: fail
+
+aliases: {}                          # other header names a column may arrive under (case ignored)
+
+events:
+  file: tenant_events.csv
+  format: csv
+  columns:                           # engine role -> column in the file
+    event_id: event_id
+    time: at
+    pipeline: pipeline
+    request_id: request_ref
+    from_stage: from_stage
+    to_stage: to_stage
+    customer: tenant
+    owner: manager
+    notes: notes
+    criteria:                        # pack request_fields -> column
+      suburbs: suburbs
+      min_beds: min_beds
+      min_baths: min_baths
+      max_rent: max_rent
+      min_parking: min_parking
+      pets: pets
+      move_in_by: move_in_by
+
+changes:
+  file: listing_changes.csv
+  format: csv
+  columns: {source: source, id: id, change: change}
+  kinds:
+    sold: [leased]
+    new_listing: [new listing]
+  new_listing_patterns:              # a new listing arrives whole in the id column ("S-211: 52 Pine St, Newtown, NSW, 3 bed, ...")
+    id: '^(?P<id>[A-Za-z]-\d+):'
+    address: '^[A-Za-z]-\d+:\s*(?P<address>[^,]+),'
+    suburb: '^[^,]*,\s*(?P<suburb>[A-Za-z][A-Za-z ]*?)\s*,\s*[A-Za-z]{2,3}\s*,'
+    state: '^[^,]*,\s*[A-Za-z][A-Za-z ]*?\s*,\s*(?P<state>[A-Za-z]{2,3})\s*,'
+    bedrooms: '(?<![\w.,])(?P<bedrooms>\d{1,2})\s?bed\b'
+    bathrooms: '(?<![\w.,])(?P<bathrooms>\d{1,2})\s?bath\b'
+    parking: '(?<![\w.,])(?P<parking>\d{1,2})\s?(?:car|parking)\b'
+    weekly_rent: '(?<![A-Za-z])\$\s?(?P<weekly_rent>\d{1,3}(?:,\d{3})*|\d+)\s?(?:pw|p/w|a week|per week)\b'
+    pets_allowed: '\bpets\s+(?P<pets_allowed>yes|no)\b'
+    available_from: '\bavailable\s+(?P<available_from>\d{4}-\d{2}-\d{2})'
+    listed: '\blisted\s+(?P<listed>\d{4}-\d{2}-\d{2})'
+    agent_type: '\b(?P<agent_type>agency|owner)\b'
+    agent_email: '\bcontact\s+(?P<agent_email>[^\s,]+@[^\s,]+)'
+
+replies:
+  file: replies.csv
+  format: csv
+  columns: {listing_id: reply_to_listing, received_at: received_at, message: message}
+
+dnc:
+  file: agent_dnc.csv
+  format: csv
+  columns: {address: address, note: agent_note, logged_at: logged_at}
